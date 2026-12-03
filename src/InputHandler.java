@@ -128,6 +128,16 @@ public class InputHandler
         this._view = view;
     }
 
+    public static int getMaxDepth()
+    {
+        return GUI.MAX_DEPTH;
+    }
+
+    public static int getMinDepth()
+    {
+        return GUI.MIN_DEPTH;
+    }
+
     /**
      * Clears the board and starts a new game with the given settings.
      * If an agent moves first, it is asked for a move immediately.

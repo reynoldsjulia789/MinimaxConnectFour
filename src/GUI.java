@@ -61,8 +61,8 @@ public class GUI extends Application
     // settings limits
     private static final int MIN_SIZE  = 4;  // must fit four in a row
     private static final int MAX_SIZE  = 12;
-    private static final int MIN_DEPTH = 1;
-    private static final int MAX_DEPTH = 12;
+    public  static final int MIN_DEPTH = 1;
+    public  static final int MAX_DEPTH = 12;
 
     // sizing: tiles shrink on larger boards so the window still fits on screen
     private static final int MAX_TILE_SIZE    = 80;
