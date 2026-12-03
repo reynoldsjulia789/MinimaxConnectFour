@@ -4,6 +4,8 @@ import java.util.Random;
 
 public class JuliaAgentQLearning implements Agent
 {
+    public  static final String NAME = "Julia's Agent (Q-Learning)";
+
     private static final double _maxExplorationRate = 0.55;
     private static final double _maxMissRate        = 0.75;        // miss 75% of sneaky threats at low skill lvls
 
@@ -40,7 +42,7 @@ public class JuliaAgentQLearning implements Agent
      */
     @Override
     public String getName() {
-        return "Julia's Agent (Q-Learning)";
+        return JuliaAgentQLearning.NAME;
     }
 
     /**

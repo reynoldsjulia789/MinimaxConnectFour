@@ -6,6 +6,8 @@
  */
 public class JuliaAgentMinimax implements Agent
 {
+    public  static final String NAME = "Julia's Agent (Minimax)";
+
     private static final int WIN_VAL = 100000;
 
     private final int _maxDepth;
@@ -30,7 +32,7 @@ public class JuliaAgentMinimax implements Agent
     @Override
     public String getName()
     {
-        return "Julia's Agent (Minimax)";
+        return JuliaAgentMinimax.NAME;
     }
 
     /**

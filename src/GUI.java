@@ -1,3 +1,4 @@
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,6 +11,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Spinner;
@@ -32,6 +36,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
+import javafx.stage.FileChooser;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 
@@ -94,6 +99,7 @@ public class GUI extends Application
     private Label    _resultLabel;
     private Label    _detailLabel;
     private VBox     _sidePanel;
+    private VBox     _qLearningControls;  // controls for q learning agent
     private TextArea _logArea;
 
     // settings controls
@@ -270,13 +276,39 @@ public class GUI extends Application
         settingsGrid.addRow(3, sideLabel("Yellow", _yellowColor), _yellowChoice, new Label("d"), _yellowDepthSpinner);
         settingsGrid.addRow(4, new Label("First move"),  _firstMoveChoice);
 
+        CheckBox learnCheckBox = new CheckBox("Learn from games");
+        learnCheckBox.setSelected(QLearningBrain.isLearningEnabled());
+        learnCheckBox.selectedProperty().addListener((obs, oldVal, isSelected) ->
+                QLearningBrain.setLearningEnabled(isSelected));
+
+        Button saveBrainButton = new Button("Save Brain");
+        saveBrainButton.setOnAction(event -> handleSaveBrain());
+
+        Button loadBrainButton = new Button("Load Brain");
+        loadBrainButton.setOnAction(event -> handleLoadBrain());
+
+        Button resetBrainButton = new Button("Reset Brain");
+        resetBrainButton.setOnAction(event -> handleResetBrain());
+
+        HBox buttonRow     = new HBox(8, saveBrainButton, loadBrainButton, resetBrainButton);
+        _qLearningControls = new VBox(6, learnCheckBox, buttonRow);
+        _qLearningControls.setAlignment(Pos.CENTER_LEFT);
+
         // before the first move, changes apply right away (no need to press New Game).
         // lambdas: (observable, oldValue, newValue) -> runs every time the control's value changes
         _rowsSpinner.valueProperty().addListener((obs, oldValue, newValue) -> onSettingChanged());
         _colsSpinner.valueProperty().addListener((obs, oldValue, newValue) -> onSettingChanged());
-        _redChoice.valueProperty().addListener((obs, oldValue, newValue) -> onSettingChanged());
+        _redChoice.valueProperty().addListener((obs, oldValue, newValue) ->
+        {
+            refreshQLearningVisibility();
+            onSettingChanged();
+        });
         _redDepthSpinner.valueProperty().addListener((obs, oldValue, newValue) -> onSettingChanged());
-        _yellowChoice.valueProperty().addListener((obs, oldValue, newValue) -> onSettingChanged());
+        _yellowChoice.valueProperty().addListener((obs, oldValue, newValue) ->
+        {
+            refreshQLearningVisibility();
+            onSettingChanged();
+        });
         _yellowDepthSpinner.valueProperty().addListener((obs, oldValue, newValue) -> onSettingChanged());
         _firstMoveChoice.valueProperty().addListener((obs, oldValue, newValue) -> onSettingChanged());
 
@@ -288,7 +320,8 @@ public class GUI extends Application
         hint.setWrapText(true);
         hint.setFont(Font.font(11));
 
-        _settingsBox = new VBox(8, settingsTitle, settingsGrid, newGame, hint);
+        _settingsBox = new VBox(8, settingsTitle, settingsGrid, _qLearningControls, newGame, hint);
+        refreshQLearningVisibility();
 
         // log
         Label logTitle = new Label("Game Log");
@@ -319,6 +352,114 @@ public class GUI extends Application
         if (_input != null && _input.isUnstarted())
         {
             startNewGame();
+        }
+    }
+
+    /**
+     * Updates GUI to show controls if QLearning agent is selected
+     */
+    private void refreshQLearningVisibility()
+    {
+        String  qLabel      = JuliaAgentQLearning.NAME;
+        boolean isQSelected = qLabel.equals(_redChoice.getValue()) || qLabel.equals(_yellowChoice.getValue());
+
+        _qLearningControls.setVisible(isQSelected);
+        _qLearningControls.setManaged(isQSelected);
+
+        if (_stage != null)
+        {
+            _stage.sizeToScene();
+        }
+    }
+
+    /**
+     * Handles saving the brain to a .dat file
+     */
+    private void handleSaveBrain()
+    {
+        FileChooser chooser = createBrainFileChooser("Save Q-Learning Brain");
+        chooser.setInitialFileName("connect4_brain.dat");
+
+        File chosenFile = chooser.showSaveDialog(_stage);
+
+        if (chosenFile != null)
+        {
+            try
+            {
+                QLearningBrain.saveToFile(chosenFile);
+                log("Saved brain (" + QLearningBrain.getPatternCount() + " patterns) to " + chosenFile.getName());
+            }
+            catch (Exception error)
+            {
+                log("ERROR saving brain: " + error.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Handles loading brain from .dat file
+     */
+    private void handleLoadBrain()
+    {
+        FileChooser chooser = createBrainFileChooser("Load Q-Learning Brain");
+
+        File chosenFile = chooser.showOpenDialog(_stage);
+
+        if (chosenFile != null)
+        {
+            try
+            {
+                QLearningBrain.loadFromFile(chosenFile);
+                log("Loaded brain (" + QLearningBrain.getPatternCount() + " patterns) from " + chosenFile.getName());
+            }
+            catch (Exception error)
+            {
+                log("ERROR loading brain: " + error.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Builds the file chooser with the specified title
+     * @param dialogTitle title
+     * @return the file chooser object
+     */
+    private FileChooser createBrainFileChooser(String dialogTitle)
+    {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(dialogTitle);
+        chooser.setInitialDirectory(new File(System.getProperty("user.dir")));
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Brain Data Files (*.dat)", "*.dat")
+        );
+        return chooser;
+    }
+
+    /**
+     * Handles resetting q learning brain. shows confirmation popup to prevent accidental clicks
+     */
+    private void handleResetBrain()
+    {
+        int patternCount = QLearningBrain.getPatternCount();
+
+        if (patternCount == 0)
+        {
+            log("Q-Learning brain is already empty.");
+            return;
+        }
+
+        Alert confirmPopup = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmPopup.initOwner(_stage); // Centers the popup over game window
+        confirmPopup.setTitle("Reset Q-Learning Brain");
+        confirmPopup.setHeaderText("Clear all learned patterns from memory?");
+        confirmPopup.setContentText("This will erase " + patternCount + " learned patterns currently in memory. " +
+                "Any saved brain files won't be altered.");
+
+        // showAndWait() pauses until the user clicks OK, Cancel, or closes the dialog
+        if (confirmPopup.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK)
+        {
+            QLearningBrain.clearBrain();
+            log("Cleared Q-Learning brain memory (" +  QLearningBrain.getPatternCount() + " patterns).");
         }
     }
 

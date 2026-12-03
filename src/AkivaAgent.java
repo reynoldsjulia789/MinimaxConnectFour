@@ -14,6 +14,8 @@
  */
 public class AkivaAgent implements Agent
 {
+    public  static final String NAME = "Akiva's Agent (Minimax)";
+
     private final int _maxDepth;
 
     /**
@@ -36,7 +38,7 @@ public class AkivaAgent implements Agent
     @Override
     public String getName()
     {
-        return "Akiva's Agent";
+        return AkivaAgent.NAME;
     }
 
     /**

@@ -6,10 +6,10 @@ public class QLearningBrain
 {
     private static Map<String, double[]> _QTable = new HashMap<>();
 
-    private static boolean _learningEnabled = true;
+    private static boolean _learningEnabled      = false;
 
-    public static final double LEARNING_RATE   = 0.10;
-    public static final double DISCOUNT_FACTOR = 0.90;
+    public static final double LEARNING_RATE     = 0.10;
+    public static final double DISCOUNT_FACTOR   = 0.90;
 
     // private so the class won't accidentally be instantiated, this is a static helper class
     private QLearningBrain() {}
@@ -77,5 +77,10 @@ public class QLearningBrain
         {
             _QTable = (Map<String, double[]>) inputStream.readObject();
         }
+    }
+
+    public static void clearBrain()
+    {
+        _QTable = new HashMap<>();
     }
 }
