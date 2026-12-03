@@ -104,7 +104,8 @@ public class JuliaAgentQLearning implements Agent
                 }
             }
 
-            if (!isSuicideDrop(board, col, me, opponent))           // watch out for suicide drops
+            if (!isSuicideDrop(board, col, me, opponent)
+                    || (_random.nextDouble() < _missChance))        // watch out for suicide drops, w/ chance to miss
             {
                 safeCols.add(col);
             }
@@ -170,13 +171,14 @@ public class JuliaAgentQLearning implements Agent
      * updates q-values in brain at end of game.
      * walks backward through every move made during hte game, reducing the reward the further back in time that the
      * move happened.
+     * @return true if learning occurred, false otherwise
      */
-    public void learnFromOutcome (double reward)
+    public boolean learnFromOutcome (double reward)
     {
         if (!QLearningBrain.isLearningEnabled() || _moveHx.isEmpty())
         {
             clearMoveHistory();
-            return;
+            return false;
         }
 
         int totalRecords = _moveHx.size();
@@ -198,6 +200,7 @@ public class JuliaAgentQLearning implements Agent
         }
 
         clearMoveHistory();
+        return true;
     }
 
     /**
