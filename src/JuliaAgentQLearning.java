@@ -12,7 +12,6 @@ public class JuliaAgentQLearning implements Agent
     private static final double _averageScoreWeight = 0.7;
 
     private final int    _skillLvl;
-    private final int    _skillMidpoint;
     private final double _missChance;
     private final double _explorationChance;
 
@@ -27,10 +26,10 @@ public class JuliaAgentQLearning implements Agent
 
         int skillMin            = InputHandler.getMinDepth();
         int skillMax            = InputHandler.getMaxDepth();
-        this._skillMidpoint     = skillMin + ((skillMax - skillMin) / 2);
+        int skillMidpoint       = skillMin + ((skillMax - skillMin) / 2);
 
-        double missStepSize     = _maxMissRate / Math.max(1, (_skillMidpoint - skillMin));
-        this._missChance        = (_skillLvl >= _skillMidpoint) ? 0 : (_skillMidpoint - _skillLvl) * missStepSize;
+        double missStepSize     = _maxMissRate / Math.max(1, (skillMidpoint - skillMin));
+        this._missChance        = (_skillLvl >= skillMidpoint) ? 0 : (skillMidpoint - _skillLvl) * missStepSize;
 
         double skillProgress    = (double) (_skillLvl - skillMin) / Math.max(1, (skillMax - skillMin));
         this._explorationChance = Math.max(0.0, ((1 - skillProgress) * _maxExplorationRate));
@@ -112,18 +111,6 @@ public class JuliaAgentQLearning implements Agent
         }
 
         if (threatCol != -1) return threatCol;                      // block threats
-
-        if (_skillLvl >= _skillMidpoint)                            // look for unblockable forks at high skill lvls
-        {
-            for (int col : safeCols)
-            {
-                if (createsDoubleThreat(board, col, validCols, me))
-                {
-                    recordAffectedWindows(board, col, me, opponent);
-                    return col;
-                }
-            }
-        }
 
         candidateCols = safeCols.isEmpty() ? validCols : safeCols;
 
@@ -505,53 +492,6 @@ public class JuliaAgentQLearning implements Agent
         return     hasThreeInDirection(board, landingRow, colIdx, 1, 0,  opponentColor)
                 || hasThreeInDirection(board, landingRow, colIdx, 0, -1, opponentColor)
                 || hasThreeInDirection(board, landingRow, colIdx, 0, 1,  opponentColor);
-    }
-
-    /**
-     * Checks for how many immediate wins are created for the next turn. 2 or more is an unblockable fork.
-     * @param board the current board state
-     * @param colIdx the col to drop in
-     * @param validCols list of valid cols to drop in
-     * @param color the color to check
-     * @return true if unblockable fork found, false otherwise
-     */
-    private boolean createsDoubleThreat(
-            InputHandler.Disc[][] board,
-            int colIdx,
-            List<Integer> validCols,
-            InputHandler.Disc color)
-    {
-        int landingRow, followingWins;
-        InputHandler.Disc temp;
-
-        landingRow = findLandingRow(board, colIdx);
-
-        if (landingRow == -1)
-        {
-            return false;
-        }
-
-        temp = board[landingRow][colIdx];
-        board[landingRow][colIdx] = color;
-
-        followingWins = 0;
-
-        for (int col : validCols)
-        {
-            if (isWinningDrop(board, col, color))
-            {
-                followingWins++;
-
-                if (followingWins >= 2)
-                {
-                    break;
-                }
-            }
-        }
-
-        board[landingRow][colIdx] = temp;
-
-        return (followingWins >= 2);
     }
 
     /**
