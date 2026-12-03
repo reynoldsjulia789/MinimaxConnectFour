@@ -7,7 +7,12 @@ public class JuliaAgentQLearning implements Agent
     private static final double _maxExplorationRate = 0.55;
     private static final double _maxMissRate        = 0.75;        // miss 75% of sneaky threats at low skill lvls
 
+    // lowest score weight and average score weight should add up to 1
+    private static final double _lowestScoreWeight  = 0.3;
+    private static final double _averageScoreWeight = 0.7;
+
     private final int    _skillLvl;
+    private final int    _skillMidpoint;
     private final double _missChance;
     private final double _explorationChance;
 
@@ -22,10 +27,10 @@ public class JuliaAgentQLearning implements Agent
 
         int skillMin            = InputHandler.getMinDepth();
         int skillMax            = InputHandler.getMaxDepth();
-        int skillMidpoint       = skillMin + ((skillMax - skillMin) / 2);
+        this._skillMidpoint     = skillMin + ((skillMax - skillMin) / 2);
 
-        double missStepSize     = _maxMissRate / Math.max(1, (skillMidpoint - skillMin));
-        this._missChance        = (_skillLvl >= skillMidpoint) ? 0 : (skillMidpoint - _skillLvl) * missStepSize;
+        double missStepSize     = _maxMissRate / Math.max(1, (_skillMidpoint - skillMin));
+        this._missChance        = (_skillLvl >= _skillMidpoint) ? 0 : (_skillMidpoint - _skillLvl) * missStepSize;
 
         double skillProgress    = (double) (_skillLvl - skillMin) / Math.max(1, (skillMax - skillMin));
         this._explorationChance = Math.max(0.0, ((1 - skillProgress) * _maxExplorationRate));
@@ -107,6 +112,18 @@ public class JuliaAgentQLearning implements Agent
         }
 
         if (threatCol != -1) return threatCol;                      // block threats
+
+        if (_skillLvl >= _skillMidpoint)                            // look for unblockable forks at high skill lvls
+        {
+            for (int col : safeCols)
+            {
+                if (createsDoubleThreat(board, col, validCols, me))
+                {
+                    recordAffectedWindows(board, col, me, opponent);
+                    return col;
+                }
+            }
+        }
 
         candidateCols = safeCols.isEmpty() ? validCols : safeCols;
 
@@ -223,7 +240,7 @@ public class JuliaAgentQLearning implements Agent
             InputHandler.Disc myColor,
             InputHandler.Disc opponentColor)
     {
-        double   scoreSum;
+        double   qScore, scoreSum, lowestScore, avgScore;
         double[] qVals;
         List<WindowMoveRecord> affectedWindows;
 
@@ -234,15 +251,25 @@ public class JuliaAgentQLearning implements Agent
             return 0;
         }
 
-        scoreSum = 0;
+        scoreSum    = 0;
+        lowestScore = Double.POSITIVE_INFINITY;
 
         for (WindowMoveRecord record : affectedWindows)
         {
             qVals     = QLearningBrain.getOrCreateQValues(record.canonicalState);
-            scoreSum += qVals[record.canonicalCol];
+            qScore    = qVals[record.canonicalCol];
+
+            scoreSum += qScore;
+
+            if (qScore < lowestScore)
+            {
+                lowestScore = qScore;
+            }
         }
 
-        return scoreSum / affectedWindows.size();
+        avgScore = scoreSum / affectedWindows.size();
+
+        return (avgScore * _averageScoreWeight) + (lowestScore * _lowestScoreWeight);
     }
 
     /**
@@ -261,9 +288,10 @@ public class JuliaAgentQLearning implements Agent
             InputHandler.Disc myColor,
             InputHandler.Disc opponentColor)
     {
-        String rawWindow, mirroredWindow;
-        int    totalRows, totalCols, localCol;
-        int    firstStartRow, lastStartRow, firstStartCol, lastStartCol;
+        String  rawWindow, mirroredWindow, boundaryTag;
+        int     totalRows, totalCols, localCol;
+        int     firstStartRow, lastStartRow, firstStartCol, lastStartCol;
+        boolean isFloor, isWall;
 
         List<WindowMoveRecord> affectedWindows = new ArrayList<>();
 
@@ -275,21 +303,29 @@ public class JuliaAgentQLearning implements Agent
         firstStartCol = Math.max(0, targetCol - 3);
         lastStartCol  = Math.min(totalCols - 4, targetCol);
 
-        for (int row = firstStartRow; row <= lastStartRow; row++)
+        for (int rowStart = firstStartRow; rowStart <= lastStartRow; rowStart++)
         {
-            for (int col = firstStartCol; col <= lastStartCol; col++)
+            for (int colStart = firstStartCol; colStart <= lastStartCol; colStart++)
             {
-                rawWindow      = buildNormalizedWindow(board, row, col, myColor, opponentColor);
+                rawWindow      = buildNormalizedWindow(board, rowStart, colStart, myColor, opponentColor);
                 mirroredWindow = mirrorWindowHorizontally(rawWindow);
-                localCol       = targetCol - col;
+                localCol       = targetCol - colStart;
+
+                isFloor = ((rowStart + 4) == board.length);
+                isWall  = ((colStart == 0) || ((colStart + 4) == board[0].length));
+
+                // B: bottom, M: middle, W: wall, C: center
+                boundaryTag = "_" + (isFloor ? 'B' : 'M') + (isWall ? 'W' : 'C');
 
                 if (rawWindow.compareTo(mirroredWindow) <= 0)
                 {
-                    affectedWindows.add(new WindowMoveRecord(rawWindow, localCol));
+                    affectedWindows.add(
+                            new WindowMoveRecord(rawWindow + boundaryTag, localCol));
                 }
                 else
                 {
-                    affectedWindows.add(new WindowMoveRecord(mirroredWindow, 3 - localCol));
+                    affectedWindows.add(
+                            new WindowMoveRecord(mirroredWindow + boundaryTag, 3 - localCol));
                 }
             }
         }
@@ -469,6 +505,53 @@ public class JuliaAgentQLearning implements Agent
         return     hasThreeInDirection(board, landingRow, colIdx, 1, 0,  opponentColor)
                 || hasThreeInDirection(board, landingRow, colIdx, 0, -1, opponentColor)
                 || hasThreeInDirection(board, landingRow, colIdx, 0, 1,  opponentColor);
+    }
+
+    /**
+     * Checks for how many immediate wins are created for the next turn. 2 or more is an unblockable fork.
+     * @param board the current board state
+     * @param colIdx the col to drop in
+     * @param validCols list of valid cols to drop in
+     * @param color the color to check
+     * @return true if unblockable fork found, false otherwise
+     */
+    private boolean createsDoubleThreat(
+            InputHandler.Disc[][] board,
+            int colIdx,
+            List<Integer> validCols,
+            InputHandler.Disc color)
+    {
+        int landingRow, followingWins;
+        InputHandler.Disc temp;
+
+        landingRow = findLandingRow(board, colIdx);
+
+        if (landingRow == -1)
+        {
+            return false;
+        }
+
+        temp = board[landingRow][colIdx];
+        board[landingRow][colIdx] = color;
+
+        followingWins = 0;
+
+        for (int col : validCols)
+        {
+            if (isWinningDrop(board, col, color))
+            {
+                followingWins++;
+
+                if (followingWins >= 2)
+                {
+                    break;
+                }
+            }
+        }
+
+        board[landingRow][colIdx] = temp;
+
+        return (followingWins >= 2);
     }
 
     /**
