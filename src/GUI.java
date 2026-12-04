@@ -139,7 +139,7 @@ public class GUI extends Application
         _sidePanel = makeSidePanel();
         _root      = new HBox(new Pane(), _sidePanel); // placeholder board, replaced by startNewGame()
 
-        stage.setTitle("Connect Four with Minimax & Alpha-Beta Pruning");
+        stage.setTitle("Connect Four with Minimax & Q-Learning Agents");
         stage.setScene(new Scene(_root));
         stage.getIcons().addAll(makeIcon(16), makeIcon(32), makeIcon(64));
         stage.setResizable(false);
