@@ -28,7 +28,7 @@ mvn javafx:run     # build and launch the game
 There are no command-line parameters or configuration files; all game settings can be adjusted in the window.
 
 **Jar file:** Whether the repo was cloned or the jar file was downloaded separately, open the cli. 
-From the location of the Jar file, run `java -jar ./MinimaxConnectFour.jar`. 
+From the location of the Jar file, run `java -jar ./ConnectFour.jar`. 
 Note that the Opponent Harness is not available via the jar file. 
 
 ## How to Play
