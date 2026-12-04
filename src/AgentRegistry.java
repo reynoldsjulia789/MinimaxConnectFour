@@ -22,8 +22,10 @@ public final class AgentRegistry
     static
     {
         // AkivaAgent::new is shorthand for depth -> new AkivaAgent(depth)
-        register("Akiva's Agent",    AkivaAgent::new);
-        register("Julia's Agent",    JuliaAgent::new);
+        register(AkivaAgent.NAME,           AkivaAgent::new);
+        register(JuliaAgentMinimax.NAME,    JuliaAgentMinimax::new);
+        register(JuliaAgentQLearning.NAME,  JuliaAgentQLearning::new);
+
         // lambda: wrap a new OpponentHarness so it can be used as an Agent
         register("Opponent Harness", depth -> new HarnessAgent(new OpponentHarness(depth)));
     }

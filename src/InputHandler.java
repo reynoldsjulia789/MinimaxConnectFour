@@ -128,6 +128,16 @@ public class InputHandler
         this._view = view;
     }
 
+    public static int getMaxDepth()
+    {
+        return GUI.MAX_DEPTH;
+    }
+
+    public static int getMinDepth()
+    {
+        return GUI.MIN_DEPTH;
+    }
+
     /**
      * Clears the board and starts a new game with the given settings.
      * If an agent moves first, it is asked for a move immediately.
@@ -351,6 +361,7 @@ public class InputHandler
             }
         }
 
+        notifyQLearningAgents(winner);
         saveResult(winner, forfeitReason != null);
 
         _view.log("");
@@ -359,6 +370,36 @@ public class InputHandler
         _view.refreshSettingsEnabled();
         _view.refreshHoverPreview();
     }
+
+    /**
+     * Notifies any q learning agents of a win and gives a reward accordingly
+     * @param winner the winning disc color
+     */
+    private void notifyQLearningAgents(Disc winner)
+    {
+        double  reward;
+        boolean learned;
+        Agent   agent;
+
+        for (Disc disc : Disc.values())
+        {
+            agent = side(disc).agent();
+
+            if (agent instanceof JuliaAgentQLearning qAgent)
+            {
+                // small reward for a draw, large positive reward for win, large negative reward for loss
+                reward  = (winner == null) ? 0.1 : ((winner == disc) ? 1.0 : -1.0);
+                learned = qAgent.learnFromOutcome(reward);
+
+                if (learned)
+                {
+                    _view.log(String.format("%s learned (%d patterns in brain)",
+                            qAgent.getName(), QLearningBrain.getPatternCount()));
+                }
+            }
+        }
+    }
+
 
     /**
      * Builds the game over banner's main text.
