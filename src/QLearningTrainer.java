@@ -13,10 +13,14 @@ public class QLearningTrainer
         int    totalRows, totalCols, chosenCol, landedRow;
         long   startTime;
         double progress, elapsedTime;
-        File   outputFile;
+        String outputFilename;
+        File   outputFile, brainFolder;
         Random random;
         Agent  redAgent, yellowAgent, qLearningAgent, minimaxAgent;
         InputHandler.Disc currTurn, winner;
+
+        brainFolder    = new File("brains");
+        outputFilename = "connect4_brain_autotrained.dat";
 
         battleSelfGames    = 50_000;
         battleMinimaxGames = 5_000;
@@ -99,14 +103,15 @@ public class QLearningTrainer
         elapsedTime = (System.currentTimeMillis() - startTime);
         System.out.printf("Training finished in %.2f ms!%n", elapsedTime);
 
-        outputFile = new File("connect4_brain_autotrained.dat");
+        brainFolder.mkdirs();
+        outputFile = new File(brainFolder, outputFilename);
         QLearningBrain.saveToFile(outputFile);
 
-        System.out.println("Saved trained brain to " + outputFile.getAbsolutePath());
+        System.out.println("Saved brain to " + outputFile.getAbsolutePath());
     }
 
     /**
-     * handles rewards for qlearning agents
+     * handles rewards for q learning agents
      */
     private static void rewardIfQLearning(Agent agent, InputHandler.Disc agentColor, InputHandler.Disc winner)
     {

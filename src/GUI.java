@@ -426,9 +426,12 @@ public class GUI extends Application
      */
     private FileChooser createBrainFileChooser(String dialogTitle)
     {
+        File brainFolder = new File(System.getProperty("user.dir"), "brains");
+        brainFolder.mkdirs();
+
         FileChooser chooser = new FileChooser();
         chooser.setTitle(dialogTitle);
-        chooser.setInitialDirectory(new File(System.getProperty("user.dir")));
+        chooser.setInitialDirectory(brainFolder);
         chooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("Brain Data Files (*.dat)", "*.dat")
         );
