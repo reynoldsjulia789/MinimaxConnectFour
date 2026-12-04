@@ -21,13 +21,15 @@ mvn compile        # build only
 mvn javafx:run     # build and launch the game
 ```
 
-**IntelliJ:** open the project as a Maven project, then run `src/Launcher.java` with the green play button.
+**IntelliJ:**
+- To Play: open the project as a Maven project, then run `src/Launcher.java` with the green play button.
+- To Train a Q-Learning Brain: open the project as a Maven project, open `src/QLearningTrainer.java` and make adjustments to the `outputFilename`, `battleMinimaxGames`, and `battleSelfGames`, finally, run with the green play button.
 
-There are no command-line parameters or configuration files; everything is set in the window.
+There are no command-line parameters or configuration files; all game settings can be adjusted in the window.
 
 **Jar file:** Whether the repo was cloned or the jar file was downloaded separately, open the cli. 
 From the location of the Jar file, run `java -jar ./MinimaxConnectFour.jar`. 
-Note that the Opponent Harness is not available via the jar file.
+Note that the Opponent Harness is not available via the jar file. 
 
 ## How to Play
 
@@ -50,8 +52,12 @@ All settings are in the **Game Settings** panel on the right side of the window.
 | Yellow | Human or any agent, plus its depth d (1 – 12) | Akiva's Agent, d = 4 |
 | First move | Red / Yellow | Red |
 
-- **Available agents:** Akiva's Agent, Julia's Agent, and Opponent Harness (see [Plugging in an outside AI](#plugging-in-an-outside-ai)).
-- **Depth d** counts single moves by either side (d = 4 looks four individual moves ahead). Each side has its own depth, so agents can play each other at different depths. The depth box is disabled for a human side.
+- **Available agents:** Akiva's Agent, Julia's Agent (Minimax), Julia's Agent (Q-Learning), and Opponent Harness (see [Plugging in an outside AI](#plugging-in-an-outside-ai)).
+- **Depth d** for minimax agents counts single moves by either side (d = 4 looks four individual moves ahead). For q-learning agents it indicated the agent's skill level, which affects its random move probability and more. Each side has its own depth, so agents can play each other at different depths. The depth box is disabled for a human side.
+- **Q-Learning settings:** when a q-learning agent is selected, additional settings will be displayed in the GameSettings panel. From here learning can be toggled and the brain and be saved, loaded, and reset.
+  - **Save brain** saves the brain's memory to a `.dat` file.
+  - **Load brain** loads a `.dat` file containing brain memory.
+  - **Reset brain** will erase all memory (this does not affect saved brain files). By default, the brain starts with no memory.
 - **The win condition is always four in a row**, regardless of board size.
 - **When settings apply:** settings can only change between rounds. Before the first disc is placed, changes take effect immediately. After a game ends, press **Play Again** (or **New Game**) to start with the new settings.
 

@@ -86,3 +86,26 @@ timestamp,rows,cols,first,red,red_depth,yellow,yellow_depth,winner,winner_name,f
 2026-12-03 19:55:52,6,7,Red,Human,,Julia's Agent (Q-Learning),1,Yellow,Julia's Agent (Q-Learning),false,,,,6,0,0
 2026-12-03 19:56:09,6,7,Red,Human,,Julia's Agent (Q-Learning),1,Red,Human,false,,,,7,0,0
 2026-12-03 19:56:32,6,7,Red,Human,,Julia's Agent (Q-Learning),1,Red,Human,false,,,,10,0,0
+2026-12-03 20:08:25,6,7,Red,Akiva's Agent (Minimax),4,Julia's Agent (Q-Learning),4,Red,Akiva's Agent (Minimax),false,5,2,4,4,1,5
+2026-12-03 20:09:20,6,7,Red,Akiva's Agent (Minimax),4,Julia's Agent (Q-Learning),4,Red,Akiva's Agent (Minimax),false,5,0,2,4,0,0
+2026-12-03 20:09:38,6,7,Red,Akiva's Agent (Minimax),4,Julia's Agent (Q-Learning),12,Red,Akiva's Agent (Minimax),false,5,1,2,4,0,1
+2026-12-03 20:10:29,6,7,Red,Akiva's Agent (Minimax),4,Julia's Agent (Q-Learning),12,Red,Akiva's Agent (Minimax),false,11,0,1,10,0,0
+2026-12-03 20:16:54,6,7,Red,Julia's Agent (Q-Learning),4,Akiva's Agent (Minimax),4,Yellow,Akiva's Agent (Minimax),false,16,0,2,16,0,3
+2026-12-03 20:18:15,6,7,Red,Julia's Agent (Q-Learning),12,Akiva's Agent (Minimax),4,Yellow,Akiva's Agent (Minimax),false,17,0,1,17,0,3
+2026-12-03 20:18:48,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),1,Draw,,false,21,0,0,21,2,45
+2026-12-03 20:19:29,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),2,Draw,,false,21,0,0,21,0,0
+2026-12-03 20:19:46,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),3,Red,Julia's Agent (Q-Learning),false,10,0,0,9,0,0
+2026-12-03 20:20:16,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),1,Draw,,false,21,0,0,21,0,0
+2026-12-03 20:20:43,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),5,Yellow,Julia's Agent (Minimax),false,16,0,0,16,5,13
+2026-12-03 20:21:11,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),6,Yellow,Julia's Agent (Minimax),false,6,0,0,6,25,69
+2026-12-03 20:21:45,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),7,Yellow,Julia's Agent (Minimax),false,11,0,0,11,70,117
+2026-12-03 20:22:10,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),8,Yellow,Julia's Agent (Minimax),false,19,0,0,19,53,152
+2026-12-03 20:22:32,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),9,Yellow,Julia's Agent (Minimax),false,13,0,0,13,350,1386
+2026-12-03 20:22:44,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),10,Yellow,Julia's Agent (Minimax),false,5,0,0,5,651,1191
+2026-12-03 20:23:09,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),11,Yellow,Julia's Agent (Minimax),false,15,0,0,15,391,1841
+2026-12-03 20:24:11,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),12,Yellow,Julia's Agent (Minimax),false,10,0,0,10,4676,21043
+2026-12-03 20:32:35,6,7,Red,Julia's Agent (Q-Learning),4,Human,,Red,Julia's Agent (Q-Learning),false,6,1,10,,,
+2026-12-03 20:34:12,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),12,Yellow,Julia's Agent (Minimax),false,14,0,0,14,4270,20888
+2026-12-03 20:37:14,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),12,Yellow,Julia's Agent (Minimax),false,14,0,0,14,4261,20754
+2026-12-03 20:37:41,6,7,Red,Julia's Agent (Q-Learning),12,Julia's Agent (Minimax),6,Yellow,Julia's Agent (Minimax),false,17,0,0,17,9,24
+2026-12-03 20:45:17,6,7,Red,Julia's Agent (Minimax),4,Julia's Agent (Q-Learning),12,Red,Julia's Agent (Minimax),false,18,0,4,17,0,3
