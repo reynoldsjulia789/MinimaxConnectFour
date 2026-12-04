@@ -101,7 +101,7 @@ public class QLearningTrainer
         }
 
         elapsedTime = (System.currentTimeMillis() - startTime);
-        System.out.printf("Training finished in %.2f ms!%n", elapsedTime);
+        System.out.printf("Training finished: %.2f ms%n", elapsedTime);
 
         brainFolder.mkdirs();
         outputFile = new File(brainFolder, outputFilename);

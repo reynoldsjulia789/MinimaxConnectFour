@@ -116,6 +116,7 @@ public class JuliaAgentQLearning implements Agent
         if (threatCol != -1) return threatCol;                      // block threats
 
         candidateCols = safeCols.isEmpty() ? validCols : safeCols;
+        candidateCols = reorderColumns(candidateCols);              // reorder to favor middle of board if empty brain
 
         if (_random.nextDouble() < _explorationChance)              // explore (more likely at low skill) or choose best
         {
@@ -564,5 +565,37 @@ public class JuliaAgentQLearning implements Agent
         board[landingRow][colIdx] = null;
 
         return opponentWinsAbove;
+    }
+
+    /**
+     * reorders columns from the center index outwards
+     * @param cols the set of columns to reorganize
+     * @return list with columns
+     */
+    private List<Integer> reorderColumns(List<Integer> cols)
+    {
+        int center, pairs;
+        List<Integer> order;
+
+        if (cols == null || cols.isEmpty()) return cols;
+
+        center = cols.size() / 2;
+        order  = new ArrayList<>(cols.size());
+        pairs = (cols.size() - 1) / 2;
+
+        order.add(cols.get(center));
+
+        for (int offset = 1; offset <= pairs; offset++)
+        {
+            order.add(cols.get(center - offset));
+            order.add(cols.get(center + offset));
+        }
+
+        if ((cols.size() % 2) == 0)
+        {
+            order.add(cols.getFirst());
+        }
+
+        return order;
     }
 }
