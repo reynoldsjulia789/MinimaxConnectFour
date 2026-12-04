@@ -4,8 +4,10 @@
  * The game calls chooseColumn() whenever it is this agent's turn.
  * See the Agent interface for the board layout and available helpers.
  */
-public class JuliaAgent implements Agent
+public class JuliaAgentMinimax implements Agent
 {
+    public  static final String NAME = "Julia's Agent (Minimax)";
+
     private static final int WIN_VAL = 100000;
 
     private final int _maxDepth;
@@ -14,7 +16,7 @@ public class JuliaAgent implements Agent
      * Creates the agent
      * @param maxDepth how many plies (single moves by either side) ahead the search is allowed to look
      */
-    public JuliaAgent(int maxDepth)
+    public JuliaAgentMinimax(int maxDepth)
     {
         if (maxDepth < 1)
         {
@@ -30,7 +32,7 @@ public class JuliaAgent implements Agent
     @Override
     public String getName()
     {
-        return "Julia's Agent";
+        return JuliaAgentMinimax.NAME;
     }
 
     /**
